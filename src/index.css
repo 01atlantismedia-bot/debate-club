@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink-900 font-sans text-ink-100 antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 10% -10%, rgba(198, 242, 78, 0.05), transparent 60%),
+    radial-gradient(900px 500px at 110% 0%, rgba(56, 189, 248, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(198, 242, 78, 0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #363c50 transparent;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-ink-600/70 bg-ink-800/80 shadow-panel backdrop-blur;
+  }
+  .input {
+    @apply w-full rounded-xl border border-ink-600 bg-ink-850 px-3.5 py-2.5 text-sm text-ink-50 placeholder:text-ink-400 transition focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-50;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-300;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Presentation stage */
+.stage-bg {
+  background:
+    radial-gradient(1100px 700px at 50% -10%, var(--stage-glow, rgba(198, 242, 78, 0.12)), transparent 65%),
+    #07080c;
+}
+
+/* Printable reports */
+.paper {
+  background: #fff;
+  color: #14161d;
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body {
+    background-image: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .page-break {
+    break-before: page;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+  .paper {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
