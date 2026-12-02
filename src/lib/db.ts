@@ -93,7 +93,7 @@ export function fromRow<T>(row: Record<string, unknown>, table = ''): WithId<T> 
   return out as WithId<T>
 }
 
-function toRow(data: Record<string, unknown>): Record<string, unknown> {
+function toRow(data: object): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(data)) {
     if (value === undefined || value === SERVER_TS || key === 'id') continue
@@ -179,7 +179,7 @@ export async function countRows(path: string): Promise<number> {
 const newId = (): string => crypto.randomUUID()
 
 /** Insert one row into a collection path; returns the generated id. */
-export async function addRow(path: string, data: Record<string, unknown>): Promise<{ id: string }> {
+export async function addRow(path: string, data: object): Promise<{ id: string }> {
   const t = parsePath(path)
   const id = newId()
   const { error } = await supabase.from(t.table).insert({ ...toRow(data), ...contextColumns(t), id })
@@ -188,7 +188,7 @@ export async function addRow(path: string, data: Record<string, unknown>): Promi
 }
 
 /** Insert many rows at once; an item may bring its own id (e.g. team ids t1, t2). */
-export async function addRows(path: string, items: { id?: string; data: Record<string, unknown> }[]): Promise<void> {
+export async function addRows(path: string, items: { id?: string; data: object }[]): Promise<void> {
   if (items.length === 0) return
   const t = parsePath(path)
   const rows = items.map((it) => ({ ...toRow(it.data), ...contextColumns(t), id: it.id ?? newId() }))
@@ -203,7 +203,7 @@ const conflictColumns = (t: Target): string =>
  * Create or replace the row at a document path. Columns that are left out keep their existing
  * value (or their default for a new row), which is also what a merge write would do.
  */
-export async function setRow(path: string, data: Record<string, unknown>, _opts?: { merge?: boolean }): Promise<void> {
+export async function setRow(path: string, data: object, _opts?: { merge?: boolean }): Promise<void> {
   const t = parsePath(path)
   if (!t.isDoc || !t.docId) throw new Error(`setRow needs a document path: ${path}`)
   const row = { ...toRow(data), ...contextColumns(t), id: t.docId }
@@ -212,7 +212,7 @@ export async function setRow(path: string, data: Record<string, unknown>, _opts?
 }
 
 /** Change fields of an existing row. Fails loudly when nothing matched (missing row or not allowed). */
-export async function updateRow(path: string, patch: Record<string, unknown>): Promise<void> {
+export async function updateRow(path: string, patch: object): Promise<void> {
   const t = parsePath(path)
   if (!t.isDoc || !t.docId) throw new Error(`updateRow needs a document path: ${path}`)
   const q: Builder = applyTarget(supabase.from(t.table).update(toRow(patch)), t)
